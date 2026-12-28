@@ -78,7 +78,6 @@ export function Landing() {
           <EmailForm />
           <button className="btn ghost google" onClick={enter}>{t("Continuar con Google", "Continue with Google")}</button>
         </>}
-        <p className="fine">{t("Para mayores de 18. Aquí se viene a jugar, no a ligar.", "Over 18s only. This is for football, not dating.")}</p>
       </section>
       <div className="landing-pitch"><Pitch size={5} spots={spots} onPick={pick} /></div>
     </main>
