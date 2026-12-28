@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function short(s, n) { return s is string && s.size() <= n; }
+    function ref(col, id) { return /databases/$(database)/documents/$(col)/$(id); }
+
+    // Perfil público: nombre, ciudad y cómo juegas. Nunca guardes aquí correo ni teléfono.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.adult == true
+        && short(request.resource.data.name, 24) && request.resource.data.name.size() > 0
+        && short(request.resource.data.bio, 160)
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'city', 'visitingUntil', 'from', 'pos', 'level',
+             'langs', 'moments', 'bio', 'shirt', 'visible', 'adult']);
+      allow delete: if signedIn() && me() == uid;
+    }
+
+    match /matches/{id} {
+      function creates() {
+        let d = request.resource.data;
+        return d.organizer.uid == me() && d.playerIds == [me()] && d.status == 'open'
+          && d.spots.keys().hasOnly([me()])
+          && d.size in [5, 7, 8, 11]
+          && d.guestSlots.size() < d.size * 2
+          && d.taken == [d.spots[me()].slot].concat(d.guestSlots)
+          && d.taken.toSet().size() == d.taken.size()
+          && short(d.venue, 80) && short(d.address, 120) && short(d.note, 200);
+      }
+      // Solo puedes añadirte a ti, en un sitio libre que exista.
+      function joins() {
+        let o = resource.data;
+        let n = request.resource.data;
+        let slot = n.spots[me()].slot;
+        return o.status == 'open' && !(me() in o.playerIds)
+          && n.diff(o).affectedKeys().hasOnly(['spots', 'taken', 'playerIds'])
+          && n.spots.diff(o.spots).affectedKeys().hasOnly([me()])
+          && slot is int && slot >= 0 && slot < o.size * 2 && !(slot in o.taken)
+          && short(n.spots[me()].name, 24)
+          && n.taken == o.taken.concat([slot])
+          && n.playerIds == o.playerIds.concat([me()]);
+      }
+      function leaves() {
+        let o = resource.data;
+        let n = request.resource.data;
+        return me() in o.playerIds && o.organizer.uid != me()
+          && n.diff(o).affectedKeys().hasOnly(['spots', 'taken', 'playerIds'])
+          && n.spots.diff(o.spots).affectedKeys().hasOnly([me()])
+          && !(me() in n.spots)
+          && n.taken == o.taken.removeAll([o.spots[me()].slot])
+          && n.playerIds == o.playerIds.removeAll([me()]);
+      }
+      function cancels() {
+        return resource.data.organizer.uid == me() && request.resource.data.status == 'cancelled'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      }
+      allow read: if signedIn();
+      allow create: if signedIn() && creates();
+      allow update: if signedIn() && (joins() || leaves() || cancels());
+
+      match /messages/{mid} {
+        function plays() { return signedIn() && me() in get(ref('matches', id)).data.playerIds; }
+        allow read: if plays();
+        allow create: if plays() && request.resource.data.from == me()
+          && short(request.resource.data.text, 500) && request.resource.data.at == request.time;
+      }
+    }
+
+    match /swipes/{id} {
+      allow read, delete: if signedIn() && resource.data.from == me();
+      allow create, update: if signedIn() && request.resource.data.from == me()
+        && request.resource.data.like is bool
+        && id == me() + '_' + request.resource.data.to;
+    }
+
+    match /chats/{id} {
+      function likes(a, b) {
+        return exists(ref('swipes', a + '_' + b)) && get(ref('swipes', a + '_' + b)).data.like == true;
+      }
+      allow read: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn() && me() in request.resource.data.members
+        && request.resource.data.members.size() == 2
+        && id == request.resource.data.members[0] + '_' + request.resource.data.members[1]
+        && likes(request.resource.data.members[0], request.resource.data.members[1])
+        && likes(request.resource.data.members[1], request.resource.data.members[0]);
+      // Un chat bloqueado no se puede reabrir.
+      allow update: if signedIn() && me() in resource.data.members && resource.data.closed == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastText', 'lastFrom', 'lastAt', 'closed'])
+        && short(request.resource.data.lastText, 500);
+
+      match /messages/{mid} {
+        function chat() { return get(ref('chats', id)).data; }
+        allow read: if signedIn() && me() in chat().members;
+        allow create: if signedIn() && me() in chat().members && chat().closed == false
+          && request.resource.data.from == me()
+          && short(request.resource.data.text, 500) && request.resource.data.at == request.time;
+      }
+    }
+
+    match /blocks/{uid} {
+      allow read, write: if signedIn() && me() == uid;
+    }
+
+    // Se leen desde la consola de Firebase, nunca desde la app.
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.from == me() && short(request.resource.data.reason, 300);
+    }
+  }
+}
