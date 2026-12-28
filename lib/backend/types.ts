@@ -3,14 +3,18 @@ import type { Chat, Match, Message, NewMatch, Profile, Thread } from "../types";
 export type Unsub = () => void;
 
 /** Errores que la interfaz sabe explicar; el resto se trata como fallo de conexión. */
+export type ErrorCode = "taken" | "closed" | "popup" | "credentials" | "exists" | "weak" | "email" | "many" | "disabled" | "domain";
 export class AppError extends Error {
-  constructor(public code: "taken" | "closed" | "popup") { super(code); }
+  constructor(public code: ErrorCode) { super(code); }
 }
 
 export interface Backend {
   demo: boolean;
   watchSession(cb: (uid: string | null) => void): Unsub;
   signIn(): Promise<void>;
+  signInEmail(email: string, password: string): Promise<void>;
+  signUpEmail(email: string, password: string): Promise<void>;
+  resetPassword(email: string): Promise<void>;
   signOut(): Promise<void>;
   watchProfile(uid: string, cb: (p: Profile | null) => void): Unsub;
   saveProfile(p: Profile): Promise<void>;

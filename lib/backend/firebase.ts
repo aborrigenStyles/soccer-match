@@ -1,12 +1,31 @@
 import { getApps, initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
+import {
+  createUserWithEmailAndPassword, getAuth, GoogleAuthProvider, onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail,
+  signInWithEmailAndPassword, signInWithPopup, signOut,
+} from "firebase/auth";
 import {
   addDoc, arrayUnion, collection, deleteDoc, doc, getDocs, getFirestore, limit, onSnapshot, orderBy, query,
   runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch, type DocumentData, type Query,
 } from "firebase/firestore";
 import { cityNow } from "../time";
 import type { Chat, Match, Message, Profile } from "../types";
-import { AppError, chatId, type Backend } from "./types";
+import { AppError, chatId, type Backend, type ErrorCode } from "./types";
+
+const AUTH_ERRORS: Record<string, ErrorCode> = {
+  "auth/popup-closed-by-user": "popup", "auth/cancelled-popup-request": "popup", "auth/popup-blocked": "popup",
+  "auth/invalid-credential": "credentials", "auth/wrong-password": "credentials", "auth/user-not-found": "credentials",
+  "auth/email-already-in-use": "exists", "auth/weak-password": "weak", "auth/password-does-not-meet-requirements": "weak",
+  "auth/invalid-email": "email", "auth/too-many-requests": "many", "auth/operation-not-allowed": "disabled",
+  "auth/unauthorized-domain": "domain",
+};
+
+/** Traduce los errores de Firebase Auth a los que la interfaz sabe explicar. */
+async function authCall(fn: () => Promise<unknown>) {
+  try { await fn(); } catch (e) {
+    const code = AUTH_ERRORS[(e as { code?: string }).code ?? ""];
+    throw code ? new AppError(code) : e;
+  }
+}
 
 export function firebaseBackend(): Backend {
   const app = getApps()[0] ?? initializeApp({
@@ -28,14 +47,18 @@ export function firebaseBackend(): Backend {
   return {
     demo: false,
     watchSession: (cb) => onAuthStateChanged(auth, (u) => cb(u?.uid ?? null)),
-    signIn: async () => {
-      try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-      catch (e) {
-        const code = (e as { code?: string }).code ?? "";
-        if (code.includes("popup")) throw new AppError("popup");
-        throw e;
-      }
-    },
+    signIn: () => authCall(() => signInWithPopup(auth, new GoogleAuthProvider())),
+    signInEmail: (email, password) => authCall(() => signInWithEmailAndPassword(auth, email, password)),
+    signUpEmail: (email, password) => authCall(async () => {
+      auth.languageCode = document.documentElement.lang;
+      const { user } = await createUserWithEmailAndPassword(auth, email, password);
+      // La cuenta ya existe aunque este correo falle.
+      await sendEmailVerification(user).catch((e: Error) => console.error("Verificación:", e.message));
+    }),
+    resetPassword: (email) => authCall(() => {
+      auth.languageCode = document.documentElement.lang;
+      return sendPasswordResetEmail(auth, email);
+    }),
     signOut: () => signOut(auth),
     watchProfile: (uid, cb) => onSnapshot(doc(db, "users", uid), (d) => cb(d.exists() ? (d.data() as Profile) : null), fail),
     saveProfile: (p) => setDoc(doc(db, "users", p.uid), p),

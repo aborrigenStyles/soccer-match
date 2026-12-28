@@ -91,7 +91,14 @@ export function Provider({ children }: { children: ReactNode }) {
           toast(code === "taken" ? t("Alguien acaba de coger ese sitio. Elige otro.", "Someone just took that spot. Pick another one.")
             : code === "closed" ? t("Este partido ya no está abierto.", "This match is no longer open.")
             : code === "popup" ? t("Se cerró la ventana de Google. Vuelve a pulsar para entrar.", "The Google window closed. Press again to sign in.")
-            : t("No se ha guardado. Revisa la conexión y vuelve a probar.", "Not saved. Check your connection and try again."));
+            : code === "credentials" ? t("El correo o la contraseña no coinciden.", "That email and password don't match.")
+            : code === "exists" ? t("Ya hay una cuenta con ese correo. Pulsa «Ya tengo cuenta» o entra con Google.", "There's already an account with that email. Choose “I have an account” or use Google.")
+            : code === "weak" ? t("Esa contraseña es demasiado fácil. Prueba con una más larga.", "That password is too weak. Try a longer one.")
+            : code === "email" ? t("Ese correo no parece válido. Revísalo.", "That email doesn't look right. Check it.")
+            : code === "many" ? t("Demasiados intentos. Espera unos minutos y vuelve a probar.", "Too many attempts. Wait a few minutes and try again.")
+            : code === "disabled" ? t("Este modo de entrar aún no está activado en Firebase.", "This sign-in method isn't enabled in Firebase yet.")
+            : code === "domain" ? t("Este dominio no está autorizado en Firebase.", "This domain isn't authorised in Firebase.")
+            : t("No se ha podido completar. Revisa la conexión y vuelve a probar.", "That didn't go through. Check your connection and try again."));
           return false;
         }
       },

@@ -45,6 +45,10 @@ export function demoBackend(): Backend {
     demo: true,
     watchSession: (cb) => watch(() => (s.signedIn ? "me" : null), cb),
     signIn: async () => commit({ signedIn: true }),
+    // La demo no tiene cuentas: cualquier entrada vale y no se guarda ningún dato.
+    signInEmail: async () => commit({ signedIn: true }),
+    signUpEmail: async () => commit({ signedIn: true }),
+    resetPassword: async () => {},
     signOut: async () => commit(empty()),
     watchProfile: (_, cb) => watch(() => s.profile, cb),
     saveProfile: async (p) => commit({ profile: p }),

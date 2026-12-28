@@ -15,7 +15,7 @@ Sin configurar nada arranca en **modo demo**: jugadores y partidos inventados, g
 
 El proyecto es `soccer-match-11` (`.firebaserc`). La configuración web va en `.env.local`, que no se sube a Git; en otro ordenador, copia `.env.example` y rellénalo. En Firebase App Hosting no hace falta: `next.config.ts` lee la que inyecta la plataforma al compilar.
 
-1. En la consola: activa **Authentication > Google**, crea la base de datos de **Firestore** y, en Authentication > Settings > Authorized domains, comprueba que están `localhost` y tu dominio.
+1. En la consola: activa **Google** y **Correo electrónico/contraseña** en Authentication > Sign-in method, crea la base de datos de **Firestore** y, en Authentication > Settings > Authorized domains, comprueba que están `localhost` y tu dominio.
 2. Sube reglas e índices: `npx firebase-tools login` y `npx firebase-tools deploy --only firestore`
 
 ### Datos de prueba
