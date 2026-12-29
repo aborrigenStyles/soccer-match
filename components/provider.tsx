@@ -86,7 +86,7 @@ export function Provider({ children }: { children: ReactNode }) {
       run: async (fn) => {
         try { await fn(); return true; }
         catch (e) {
-          const code = e instanceof AppError ? e.code : "";
+          const code = e instanceof AppError ? e.code : (e as { code?: string }).code === "permission-denied" ? "denied" : "";
           if (!code) console.error(e);
           toast(code === "taken" ? t("Alguien acaba de coger ese sitio. Elige otro.", "Someone just took that spot. Pick another one.")
             : code === "closed" ? t("Este partido ya no está abierto.", "This match is no longer open.")
@@ -97,6 +97,7 @@ export function Provider({ children }: { children: ReactNode }) {
             : code === "email" ? t("Ese correo no parece válido. Revísalo.", "That email doesn't look right. Check it.")
             : code === "many" ? t("Demasiados intentos. Espera unos minutos y vuelve a probar.", "Too many attempts. Wait a few minutes and try again.")
             : code === "disabled" ? t("Este modo de entrar aún no está activado en Firebase.", "This sign-in method isn't enabled in Firebase yet.")
+            : code === "denied" ? t("Firebase no ha aceptado los datos. No es tu conexión: hay que revisar las reglas.", "Firebase rejected the data. It isn't your connection: the rules need checking.")
             : code === "domain" ? t("Este dominio no está autorizado en Firebase.", "This domain isn't authorised in Firebase.")
             : t("No se ha podido completar. Revisa la conexión y vuelve a probar.", "That didn't go through. Check your connection and try again."));
           return false;

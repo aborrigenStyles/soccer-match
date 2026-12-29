@@ -60,8 +60,15 @@ export function firebaseBackend(): Backend {
       return sendPasswordResetEmail(auth, email);
     }),
     signOut: () => signOut(auth),
-    watchProfile: (uid, cb) => onSnapshot(doc(db, "users", uid), (d) => cb(d.exists() ? (d.data() as Profile) : null), fail),
-    saveProfile: (p) => setDoc(doc(db, "users", p.uid), p),
+    // Se espera a que el servidor confirme. Si no, al rechazar un perfil la app entraría y saldría, y el formulario se vaciaría.
+    watchProfile: (uid, cb) => onSnapshot(doc(db, "users", uid), { includeMetadataChanges: true }, (d) => {
+      if (!d.metadata.hasPendingWrites) cb(d.exists() ? (d.data() as Profile) : null);
+    }, fail),
+    saveProfile: async (p) => {
+      // Los perfiles creados con la versión de atributos traen un campo que ya no se usa.
+      const { stats: _, ...clean } = p as Profile & { stats?: unknown };
+      await setDoc(doc(db, "users", p.uid), clean);
+    },
 
     watchMatches: (city, cb) => list(
       query(collection(db, "matches"), where("city", "==", city), where("status", "==", "open"), where("start", ">", cityNow(city)), orderBy("start"), limit(80)), toMatch, cb),

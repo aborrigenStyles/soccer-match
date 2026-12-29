@@ -19,13 +19,18 @@ export const MOMENT: Record<Moment, L> = {
 export const LANGS: Record<string, string> = {
   es: "Español", en: "English", fr: "Français", it: "Italiano", pt: "Português", de: "Deutsch", nl: "Nederlands", ar: "العربية",
 };
-export const PATTERN: Record<Pattern, L> = {
-  liso: { es: "Lisa", en: "Plain" }, rayas: { es: "Rayas", en: "Stripes" }, aros: { es: "Aros", en: "Hoops" },
-  banda: { es: "Banda", en: "Sash" }, mitades: { es: "Mitades", en: "Halves" },
-};
-export const COLORS = ["#ffffff", "#12382b", "#d8322a", "#1f4fbf", "#f4c21f", "#7fc4e8", "#6f2647", "#8b6ccf", "#1c1c22"];
 export const SIZES: Size[] = [5, 7, 8, 11];
-export const DEFAULT_SHIRT: Shirt = { base: "#7fc4e8", trim: "#ffffff", pattern: "rayas", number: 10 };
+
+const KITS: [string, string, Pattern][] = [
+  ["#7fc4e8", "#ffffff", "rayas"], ["#d8322a", "#ffffff", "banda"], ["#1f4fbf", "#ffffff", "liso"], ["#f4c21f", "#1f4fbf", "mitades"],
+  ["#6f2647", "#7fc4e8", "rayas"], ["#ffffff", "#d8322a", "aros"], ["#8b6ccf", "#ffffff", "mitades"], ["#12382b", "#f4c21f", "banda"],
+];
+/** A cada cuenta le toca siempre la misma camiseta. */
+export function shirtFor(uid: string, number = 10): Shirt {
+  const h = [...uid].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const [base, trim, pattern] = KITS[h % KITS.length];
+  return { base, trim, pattern, number };
+}
 
 /** Jugadores por línea, de la portería hacia el medio campo. */
 const ROWS: Record<Size, [Pos, number][]> = {

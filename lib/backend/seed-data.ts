@@ -1,5 +1,4 @@
 import { slotsFor } from "../football";
-import { DEFAULT_STATS } from "../ratings";
 import { addDays, cityNow } from "../time";
 import type { Level, Match, Pattern, Pos, Profile, Shirt, Size } from "../types";
 
@@ -21,18 +20,9 @@ const PEOPLE: Seed[] = [
   ["Sam", "Toronto", "DEL", 1, ["en", "fr"], 7, "Más ganas que técnica.", sh("#ffffff", "#d8322a", "mitades", 7)],
 ];
 
-/** Mueve unos puntos entre dos atributos para que no haya dos cartas iguales. */
-const vary = (pos: Pos, i: number) => {
-  const s = [...DEFAULT_STATS[pos]];
-  const up = i % 6, down = (i + 2) % 6;
-  const n = Math.min(3 + (i % 5), 95 - s[up], s[down] - 40);
-  s[up] += n; s[down] -= n;
-  return s;
-};
-
 export const seedPlayers = (city: string): Profile[] =>
   PEOPLE.map(([name, from, pos, level, langs, stay, bio, shirt], i) => ({
-    uid: `demo-${city}-${i}`, name, from, pos, level, langs, bio, shirt, city, visible: true, adult: true, stats: vary(pos, i),
+    uid: `demo-${city}-${i}`, name, from, pos, level, langs, bio, shirt, city, visible: true, adult: true,
     visitingUntil: stay === null ? null : addDays(cityNow(city), stay),
     moments: i % 2 ? ["tarde", "noche"] : ["noche", "finde"],
   }));

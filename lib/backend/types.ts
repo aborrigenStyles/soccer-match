@@ -3,7 +3,7 @@ import type { Chat, Match, Message, NewMatch, Profile, Thread } from "../types";
 export type Unsub = () => void;
 
 /** Errores que la interfaz sabe explicar; el resto se trata como fallo de conexión. */
-export type ErrorCode = "taken" | "closed" | "popup" | "credentials" | "exists" | "weak" | "email" | "many" | "disabled" | "domain";
+export type ErrorCode = "taken" | "closed" | "popup" | "credentials" | "exists" | "weak" | "email" | "many" | "disabled" | "domain" | "denied";
 export class AppError extends Error {
   constructor(public code: ErrorCode) { super(code); }
 }

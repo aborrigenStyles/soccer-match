@@ -19,8 +19,6 @@ export type Profile = {
   langs: string[];
   moments: Moment[];
   bio: string;
-  /** Seis atributos, en el orden de ATTRS. Los perfiles antiguos no lo tienen: usa statsOf(). */
-  stats?: number[];
   shirt: Shirt;
   /** Aparece en la baraja de jugadores. */
   visible: boolean;
