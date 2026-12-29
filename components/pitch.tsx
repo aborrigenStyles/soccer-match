@@ -1,4 +1,5 @@
 "use client";
+import type { CSSProperties } from "react";
 import { POS, slotsFor } from "@/lib/football";
 import type { Match, Shirt as ShirtT, Size } from "@/lib/types";
 import { useApp } from "./provider";
@@ -16,26 +17,44 @@ type Props = {
   wide?: boolean;
 };
 
-const Lines = ({ wide }: { wide?: boolean }) => (
-  <svg className="pitch-lines" viewBox={wide ? "0 0 160 100" : "0 0 100 134"} preserveAspectRatio="none" aria-hidden="true">
-    {wide ? (
-      <><rect x="2" y="3" width="156" height="94" /><path d="M80 3V97M2 27h20v46H2M158 27h-20v46h20" /><circle cx="80" cy="50" r="15" /></>
-    ) : (
-      <><rect x="3" y="2" width="94" height="130" /><path d="M3 67H97M27 2v17h46V2M27 132v-17h46v17" /><circle cx="50" cy="67" r="13" /></>
-    )}
+/** Proyecta un punto del campo (en %) como si la cámara estuviera detrás de una portería. */
+const project = (x: number, y: number) => {
+  const d = y / 100;
+  return { x: 50 + (x - 50) * (0.7 + 0.28 * d), y: 5 + 91 * (0.86 * d + 0.14 * d * d), scale: 0.84 + 0.2 * d };
+};
+const at = (x: number, y: number) => { const p = project(x, y); return `${p.x.toFixed(2)} ${(p.y * 1.24).toFixed(2)}`; };
+const poly = (...pts: [number, number][]) => `M${pts.map(([x, y]) => at(x, y)).join("L")}`;
+const circle = poly(...Array.from({ length: 41 }, (_, i): [number, number] => [50 + 14 * Math.cos((i * Math.PI) / 20), 50 + 10 * Math.sin((i * Math.PI) / 20)]));
+const STRIPES = 10;
+
+const Lines = ({ wide }: { wide?: boolean }) => wide ? (
+  <svg className="pitch-lines" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true">
+    {[0, 2, 4, 6].map((i) => <rect key={i} className="mow" x={i * 20 + 10} width="20" height="100" />)}
+    <rect x="3" y="5" width="154" height="90" /><path d="M80 5V95M3 27h20v46H3M157 27h-20v46h20" /><circle cx="80" cy="50" r="15" />
+  </svg>
+) : (
+  <svg className="pitch-lines" viewBox="0 0 100 124" aria-hidden="true">
+    <path className="turf" d={`${poly([-4, -3], [104, -3], [104, 103], [-4, 103])}Z`} />
+    {Array.from({ length: STRIPES / 2 }, (_, i) => {
+      const y = (i * 200) / STRIPES;
+      return <path key={i} className="mow" d={`${poly([-4, y], [104, y], [104, y + 100 / STRIPES], [-4, y + 100 / STRIPES])}Z`} />;
+    })}
+    <path d={`${poly([0, 0], [100, 0], [100, 100], [0, 100])}Z`} /><path d={poly([0, 50], [100, 50])} /><path d={circle} />
+    <path d={poly([26, 0], [26, 14], [74, 14], [74, 0])} /><path d={poly([26, 100], [26, 86], [74, 86], [74, 100])} />
   </svg>
 );
 
 export function Pitch({ size, spots = {}, guestSlots = [], guestShirt, onPick, picked, me, wide }: Props) {
   const { t, lang } = useApp();
   const bySlot = new Map(Object.entries(spots).map(([uid, s]) => [s.slot, { uid, ...s }]));
-  const px = wide ? (size === 11 ? 24 : 32) : size === 11 ? 38 : 50;
+  const px = wide ? (size === 11 ? 24 : 32) : size === 11 ? 38 : size === 5 ? 54 : 44;
   return (
     <div className={wide ? "pitch wide" : "pitch"}>
       <Lines wide={wide} />
       {slotsFor(size).map((s) => {
         const p = bySlot.get(s.slot);
-        const style = wide ? { left: `${s.y}%`, top: `${s.x}%` } : { left: `${s.x}%`, top: `${s.y}%` };
+        const q = project(s.x, s.y);
+        const style = wide ? { left: `${s.y}%`, top: `${s.x}%` } : { left: `${q.x}%`, top: `${q.y}%`, "--depth": q.scale } as CSSProperties;
         const pos = POS[s.pos][lang];
         if (p) return (
           <div key={s.slot} className={p.uid === me ? "slot mine" : "slot"} style={style}>

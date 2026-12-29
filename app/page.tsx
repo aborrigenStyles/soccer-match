@@ -8,7 +8,7 @@ import { MatchCard, MatchRow } from "@/components/match-bits";
 import { PlayerCard } from "@/components/player-card";
 import { useApp, useLocal } from "@/components/provider";
 import { SafetyMenu } from "@/components/safety";
-import { Shirt } from "@/components/shirt";
+import { FutCard } from "@/components/fut-card";
 import { cityById } from "@/lib/cities";
 import { freeSlots, MATCH_LEVEL, missing, SIZES } from "@/lib/football";
 import { addDays, cityNow, weekday } from "@/lib/time";
@@ -93,6 +93,7 @@ function Matches({ name }: { name: string }) {
           {list.map((m) => <MatchRow key={m.id} m={m} />)}
         </section>
       )}
+      <Link href="/perfil" className="my-card" aria-label={t("Editar tu carta", "Edit your card")}><FutCard p={me} /></Link>
     </div>
   );
 }
@@ -133,7 +134,7 @@ function Players() {
       )}
       <dialog ref={dialog} className="dialog met" onClose={() => setMet(null)}>
         {met && <>
-          <div className="met-shirts"><Shirt shirt={me.shirt} name={me.name} size={130} /><Shirt shirt={met.p.shirt} name={met.p.name} size={130} /></div>
+          <div className="met-cards spotlight"><FutCard p={me} /><FutCard p={met.p} /></div>
           <h2>{t(`${met.p.name} también quiere jugar contigo`, `${met.p.name} wants to play with you too`)}</h2>
           <p>{t("Escribid para quedar o invítale a un partido.", "Chat to set something up, or send a match invite.")}</p>
           <button className="btn" onClick={() => router.push(`/chats/${met.chat}`)}>{t("Abrir chat", "Open chat")}</button>

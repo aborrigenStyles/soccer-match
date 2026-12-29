@@ -20,8 +20,8 @@ function Pattern({ p, fill }: { p: T["pattern"]; fill: string }) {
 export function Shirt({ shirt, name, size = 48, title }: { shirt: T; name?: string; size?: number; title?: string }) {
   const id = useId();
   const big = size >= 90;
-  const ink = lum(shirt.base) > 0.55 ? "#12382b" : "#ffffff";
-  const halo = ink === "#ffffff" ? "#12382b" : "#ffffff";
+  const ink = lum(shirt.base) > 0.55 ? "#0a0f2c" : "#ffffff";
+  const halo = ink === "#ffffff" ? "#0a0f2c" : "#ffffff";
   const text = { fill: ink, stroke: halo, strokeWidth: shirt.pattern === "liso" ? 0 : 6, paintOrder: "stroke" as const, textAnchor: "middle" as const };
   return (
     <svg className="shirt" width={size} height={size} viewBox="0 0 100 100" role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>

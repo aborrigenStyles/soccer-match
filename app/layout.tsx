@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Rondo",
   description: "Encuentra partido y gente con quien jugar al fútbol en cualquier ciudad.",
 };
-export const viewport: Viewport = { themeColor: "#0e221b" };
+export const viewport: Viewport = { themeColor: "#0a0f2c" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <html lang="es"><body><Provider><Shell>{children}</Shell></Provider></body></html>;

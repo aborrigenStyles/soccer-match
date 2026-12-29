@@ -44,6 +44,8 @@ npm run seed:clean               # borra lo inventado
 | `firestore.rules` | Quién puede leer y escribir qué |
 | `lib/cities.ts` | Ciudades disponibles, una línea por ciudad |
 | `lib/football.ts` | Formatos, posiciones y formaciones |
+| `lib/ratings.ts` | Atributos, puntos y media de las cartas |
+| `components/fut-card.tsx` | La carta de jugador |
 | `components/deck.tsx` | La baraja que se desliza |
 
 ## Antes de abrirla al público

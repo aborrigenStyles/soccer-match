@@ -15,7 +15,8 @@ service cloud.firestore {
         && short(request.resource.data.name, 24) && request.resource.data.name.size() > 0
         && short(request.resource.data.bio, 160)
         && request.resource.data.keys().hasOnly(['uid', 'name', 'city', 'visitingUntil', 'from', 'pos', 'level',
-             'langs', 'moments', 'bio', 'shirt', 'visible', 'adult']);
+             'langs', 'moments', 'bio', 'shirt', 'visible', 'adult', 'stats'])
+        && (!('stats' in request.resource.data) || (request.resource.data.stats is list && request.resource.data.stats.size() == 6));
       allow delete: if signedIn() && me() == uid;
     }
 
